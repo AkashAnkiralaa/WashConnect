@@ -41,3 +41,10 @@ def schema(sender, connection, **kwargs):
 
 
 connection_created.connect(schema)
+
+if DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":
+    from pathlib import Path
+    DATABASES["default"].setdefault("OPTIONS", {}).update(
+        sslmode="verify-full",
+        sslrootcert=str(Path(__file__).resolve().parent.parent / "supabase-ca.crt"),
+    )
