@@ -1,0 +1,21 @@
+{
+  "name": "washconnect",
+  "version": "1.0.0",
+  "description": "WashConnect queue service",
+  "main": "server.cjs",
+  "scripts": {
+    "test": "node test.cjs",
+    "start": "node server.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "prettier": "^3.10.3"
+  }
+}

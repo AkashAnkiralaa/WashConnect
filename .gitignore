@@ -1,0 +1,7 @@
+.env*
+*.db*
+*.jks
+*.apk*
+node_modules/
+.vercel/
+dist/
