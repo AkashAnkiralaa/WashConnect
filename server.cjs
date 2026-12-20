@@ -6,6 +6,11 @@ const sessions = new Map(),
   fails = new Map();
 const server = require("http").createServer(async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
+  if (req.url === "/live") return res.end("WashConnect API");
+  if (!pool)
+    return res
+      .writeHead(503, { "Content-Type": "application/json" })
+      .end(JSON.stringify({ error: "Database not configured" }));
   if (req.url === "/health") {
     try {
       await pool.query("SELECT 1");
@@ -32,7 +37,14 @@ const server = require("http").createServer(async (req, res) => {
       .writeHead(200, { "Content-Type": type })
       .end(fs.readFileSync(__dirname + "/web/" + file));
   }
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  const origin = req.headers.origin;
+  if (
+    origin === "https://washconnect-akash.vercel.app" ||
+    process.env.NODE_ENV === "test"
+  ) {
+    res.setHeader("Access-Control-Allow-Origin", origin || "*");
+    res.setHeader("Vary", "Origin");
+  }
   res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   if (req.method === "OPTIONS") return res.writeHead(204).end();
@@ -114,16 +126,14 @@ const server = require("http").createServer(async (req, res) => {
     );
     res.end(JSON.stringify({ db, u, token }));
   } catch (e) {
-    res
-      .writeHead(400)
-      .end(
-        JSON.stringify({
-          error: e.safe ? e.message : "Request failed. Please retry.",
-        }),
-      );
+    res.writeHead(400).end(
+      JSON.stringify({
+        error: e.safe ? e.message : "Request failed. Please retry.",
+      }),
+    );
   }
 });
-initialize()
+(pool ? initialize() : Promise.resolve())
   .then(() => server.listen(process.env.PORT || 8080, "0.0.0.0"))
   .catch((e) => {
     console.error("Initialization failed", e.code || "check settings");

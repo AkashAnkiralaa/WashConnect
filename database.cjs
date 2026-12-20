@@ -8,7 +8,7 @@ if (process.env.NODE_ENV === "test") {
     query: (...args) => db.query(...args),
     transaction: (fn) => db.transaction(fn),
   };
-} else {
+} else if (process.env.DATABASE_URL) {
   const url = new URL(process.env.DATABASE_URL);
   url.search = "";
   pool = new (require("pg").Pool)({
@@ -53,8 +53,14 @@ async function account(c, name, pw, role, shop = null) {
 }
 async function initialize() {
   await pool.transaction(async (c) => {
-    await c.query("CREATE SCHEMA IF NOT EXISTS washconnect");
-    await c.query("REVOKE ALL ON SCHEMA washconnect FROM PUBLIC");
+    // A scoped production role can use the pre-provisioned schema without database-wide CREATE.
+    if (
+      !(await c.query("SELECT 1 FROM pg_namespace WHERE nspname='washconnect'"))
+        .rows.length
+    ) {
+      await c.query("CREATE SCHEMA washconnect");
+      await c.query("REVOKE ALL ON SCHEMA washconnect FROM PUBLIC");
+    }
     await c.query(
       "CREATE TABLE IF NOT EXISTS washconnect.users(name text PRIMARY KEY,pw text NOT NULL,role text NOT NULL,shop integer)",
     );
