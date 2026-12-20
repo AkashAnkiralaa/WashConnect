@@ -1,4 +1,4 @@
-const local = location.protocol === "file:" || location.search === "?demo",
+const local = window.demoMode || location.protocol === "file:" || location.search === "?demo",
   root = document.querySelector("main"),
   $ = (id) => document.getElementById(id);
 let db = JSON.parse(localStorage.demo || "null") || seed(),
@@ -157,7 +157,7 @@ function render() {
     input("Password", "pw", "10 or more characters", "password");
   if (!u) {
     body = local
-      ? `<article><h2>Choose a portal</h2>${btn("Customer", "demo('customer')")}${btn("Shop owner", "demo('owner')", true)}${btn("Administrator", "demo('admin')", true)}</article><article><h2>Shared queues</h2><p>Open a deployed WashConnect server to sync across phones.</p>${btn("Connect to server", "connect()", true)}</article>`
+      ? `<article><h2>Choose a portal</h2>${btn("Customer", "demo('customer')")}${btn("Shop owner", "demo('owner')", true)}${btn("Administrator", "demo('admin')", true)}</article><article><h2>Demo only</h2><p>Use fictional details. Tickets stay on this device until you clear site data. Shared bookings are not connected yet.</p></article>`
       : `<form onsubmit="return submitForm(this,'${signup ? "signup" : "login"}')"><h2>${signup ? "Customer registration" : "Sign in"}</h2><p>Customers, shop owners and admins</p>${credentials}<button>${signup ? "Create account" : "Sign in"}</button>${btn(signup ? "Back to sign in" : "Register as customer", "signup=!signup;render()", true)}</form>`;
   } else {
     let mine = db.jobs.filter((j) => j.user === u.name).reverse(),

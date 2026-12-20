@@ -8,7 +8,7 @@ import android.view.View;
 import android.graphics.Color;
 
 public class Main extends Activity {
- private static final String DEFAULT_SITE="";
+ private static final String DEFAULT_SITE="https://washconnect-akash.vercel.app";
  private WebView web;
  public void onCreate(android.os.Bundle state){
   super.onCreate(state);
