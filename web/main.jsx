@@ -485,7 +485,7 @@ function App() {
  const [intro,endIntro]=useState(!sessionStorage.washIntro);
  useEffect(()=>{const t=setTimeout(()=>{endIntro(false);sessionStorage.washIntro="1"},2600);return()=>clearTimeout(t)},[]);
 
-  const initial = location.pathname==="/admin" ? "admin" : new URLSearchParams(location.search).get("portal")==="owner"?"owner":null;
+  const initial = location.pathname.replace(/\/$/,"")==="/admin" ? "admin" : new URLSearchParams(location.search).get("portal")==="owner"?"owner":null;
   const [portal, R] = useState(
       Object.prototype.hasOwnProperty.call(portals, initial) ? initial : null,
     ),

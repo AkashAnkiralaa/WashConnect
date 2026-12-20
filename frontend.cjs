@@ -20,3 +20,5 @@ require("esbuild").buildSync({
     "process.env.NODE_ENV": '"production"',
   },
 });
+
+fs.mkdirSync("dist/admin",{recursive:true});fs.copyFileSync("web/index.html","dist/admin/index.html");
