@@ -25,3 +25,9 @@ In Google Cloud create or select a project, configure Google Auth Platform brand
 ## Android
 
 Use Java 21, ECJ 3.38, Android build tools 34 and Android platform jar. Set ECJ, BUILD_TOOLS and ANDROID_JAR to the appropriate paths and run bash build.sh. TEST_KEY optionally points to a compatible local test keystore. Use a protected release signing key before distribution.
+
+## Mobile navigation
+
+Choose Customer, Owner login or Admin login at startup. Direct links are /?portal=customer, /?portal=owner and /?portal=admin. Signed-in users can sign out from Account. The customer home screen includes a vehicle selector, pricing and estimated service times. Owners manage the queue and see recent visits. Admins use Add shop to create an owner login and Owners to see assigned usernames.
+
+See [iPhone instructions](ios/README.md) for Safari installation and the Capacitor Xcode project.

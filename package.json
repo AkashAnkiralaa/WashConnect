@@ -1,1 +1,1 @@
-{"name":"washconnect","private":true,"scripts":{"build":"node frontend.cjs"},"dependencies":{"react":"^19.2.0","react-dom":"^19.2.0"},"devDependencies":{"esbuild":"^0.27.0","prettier":"^3.6.0"}}
+{"name":"washconnect","private":true,"scripts":{"build":"node frontend.cjs"},"dependencies":{"@capacitor/core":"^8.7.1","@capacitor/ios":"^8.7.1","lucide-react":"^1.94.0","react":"^19.2.0","react-dom":"^19.2.0"},"devDependencies":{"@capacitor/cli":"^8.7.1","esbuild":"^0.27.0","prettier":"^3.6.0"}}
