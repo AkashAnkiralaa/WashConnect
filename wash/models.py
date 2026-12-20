@@ -7,6 +7,7 @@ class Shop(models.Model):
     name = models.CharField(max_length=80)
     address = models.CharField(max_length=160)
     contact = models.CharField(max_length=80)
+    prices = models.JSONField(default=list)
     opened = models.BooleanField(default=True)
 
 

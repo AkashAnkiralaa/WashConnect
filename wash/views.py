@@ -63,6 +63,7 @@ def snapshot(u):
             id=s.id,
             name=s.name,
             owner=s.contact,
+            prices=s.prices,
             ownerLogin=s.owner.username if role == "admin" else None,
             address=s.address,
             open=s.opened,
@@ -156,6 +157,16 @@ def update(u, a, op):
         return
     shop = Shop.objects.select_for_update().get(pk=a.get("shop"))
     owns = shop.owner_id == u.id
+    if op == "prices":
+        require(owns)
+        rows=a.get("prices")
+        require(isinstance(rows,list) and len(rows)<=100,"Up to 100 price rules")
+        for row in rows:
+            require(type(row.get("vehicle"))==int and 0<=row["vehicle"]<=3)
+            require(type(row.get("service"))==int and 0<=row["service"]<=2)
+            require(type(row.get("amount"))==int and 0<=row["amount"]<=1000000)
+            require(isinstance(row.get("model"),str) and len(row["model"])<=80)
+        shop.prices=rows;shop.save();return
     if op == "toggle":
         require(owns)
         shop.opened = not shop.opened
@@ -170,6 +181,11 @@ def update(u, a, op):
         plate = re.sub("[ -]", "", field(a, "plate")).upper()
         require(re.fullmatch("[A-Z0-9]{4,16}", plate), "Enter a valid registration")
         price, minutes = quote(a.get("vehicle"), a.get("service"), model)
+        rules=[r for r in shop.prices if r["vehicle"]==a["vehicle"] and r["service"]==a["service"]]
+        exact=[r for r in rules if r["model"].strip().lower()==model.strip().lower()]
+        fallback=[r for r in rules if not r["model"].strip()]
+        require(exact or fallback,"Owner has not set a price for this vehicle and service")
+        price=(exact or fallback)[-1]["amount"]
         Ticket.objects.create(
             customer=u,
             shop=shop,

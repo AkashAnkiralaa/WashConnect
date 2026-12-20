@@ -96,7 +96,7 @@ function Booking({ s, send, back, initialVehicle }) {
     [model, M] = useState("");
   const big =
     v === 2 && /innova|fortuner|scorpio|safari|xuv700|suv|ertiga/i.test(model);
-  const price = ([100, 180, 300, 650][v] + (big ? 100 : 0)) * [1, 2, 4][svi],
+  const rules=(s.prices||[]).filter(r=>r.vehicle===v&&r.service===svi); const price=(rules.filter(r=>r.model.trim().toLowerCase()===model.trim().toLowerCase()).at(-1)||rules.filter(r=>!r.model.trim()).at(-1))?.amount; const
     mins = ([15, 20, 30, 50][v] + (big ? 10 : 0)) * [1, 2, 3][svi];
   return (
     <>
@@ -161,8 +161,8 @@ function Booking({ s, send, back, initialVehicle }) {
           ]}
         />
         <small>Estimated times for one service bay</small>
-        <p>₹{price} · Pay directly at the shop</p>
-        <button disabled={!s.open}>
+        <p>{price===undefined?"The owner has not set a price for this vehicle.": "₹"+price+" · Pay directly at the shop"}</p>
+        <button disabled={!s.open||price===undefined}>
           {s.open ? "Join queue" : "Bookings paused"}
         </button>
       </form>
@@ -416,7 +416,7 @@ function PortalPicker({ choose }) {
   return (
     <>
       <div className="eyebrow">Choose your portal</div>
-      {Object.entries(portals).map(([key, [title, caption, Icon]]) => (
+      {Object.entries(portals).filter(([key])=>key!=="admin").map(([key, [title, caption, Icon]]) => (
         <button
           className={"portal " + key}
           key={key}
@@ -432,8 +432,8 @@ function PortalPicker({ choose }) {
           <ChevronRight />
         </button>
       ))}
-      <Install />
-      <Guide />
+      
+      
     </>
   );
 }
@@ -471,8 +471,21 @@ function Recent({ data }) {
   );
 }
 
+function Pricing({shop,send}){
+ const [rows,set]=useState(shop.prices||[])
+ return <article><h2>Vehicle prices</h2><p>Choose a vehicle and service. Leave model empty for all models.</p>{rows.map((r,i)=><div key={i} className="stats">
+ <select aria-label="Vehicle" value={r.vehicle} onChange={e=>set(rows.map((x,k)=>k===i?{...x,vehicle:+e.target.value}:x))}>{vehicles.map((x,k)=><option value={k} key={k}>{x}</option>)}</select>
+ <select aria-label="Service" value={r.service} onChange={e=>set(rows.map((x,k)=>k===i?{...x,service:+e.target.value}:x))}>{services.map((x,k)=><option value={k} key={k}>{x}</option>)}</select>
+ <input placeholder="Model or leave empty" value={r.model} onChange={e=>set(rows.map((x,k)=>k===i?{...x,model:e.target.value}:x))}/>
+ <input aria-label="Price in rupees" type="number" min="0" value={r.amount} onChange={e=>set(rows.map((x,k)=>k===i?{...x,amount:+e.target.value}:x))}/>
+ <button onClick={()=>set(rows.filter((_,k)=>k!==i))}>Remove</button></div>)}
+ <button onClick={()=>set([...rows,{vehicle:2,service:0,model:"",amount:0}])}>Add price</button><button onClick={()=>send("prices",{shop:shop.id,prices:rows})}>Save prices</button></article>
+}
 function App() {
-  const initial = new URLSearchParams(location.search).get("portal");
+ const [intro,endIntro]=useState(!sessionStorage.washIntro);
+ useEffect(()=>{const t=setTimeout(()=>{endIntro(false);sessionStorage.washIntro="1"},2600);return()=>clearTimeout(t)},[]);
+
+  const initial = location.pathname==="/admin" ? "admin" : new URLSearchParams(location.search).get("portal")==="owner"?"owner":null;
   const [portal, R] = useState(
       Object.prototype.hasOwnProperty.call(portals, initial) ? initial : null,
     ),
@@ -744,6 +757,7 @@ function App() {
   );
   return (
     <>
+      {intro&&<div className="intro" onClick={()=>endIntro(false)}><h1>WashConnect</h1><CarArt/><p>A fresh start for every journey</p><small>Tap to skip</small></div>}
       <header className={!data && !portal ? "welcome" : ""}>
         <div className="row">
           <b>
@@ -762,7 +776,7 @@ function App() {
             </button>
           ) : null}
         </div>
-        <h1>{title}</h1>
+        <h1>{title}</h1><small>{new Date().toLocaleString([], {dateStyle:"medium",timeStyle:"short"})}</small>
         {!data && !portal ? (
           <>
             <small>Compare wait times and join a queue before you leave.</small>
@@ -909,7 +923,7 @@ function App() {
                 Sign out
               </button>
             </article>
-            <Install />
+            
           </>
         ) : admin ? (
           tab === "Add shop" ? (
@@ -967,7 +981,7 @@ function App() {
                   </button>
                 </article>
               )}
-              <h2>Live queue · {jobs.length}</h2>
+              {home&&<Pricing shop={main} send={send}/>}<h2>Live queue · {jobs.length}</h2>
               {jobs.length ? (
                 tickets
               ) : (
@@ -1026,12 +1040,12 @@ function App() {
               </button>
             </article>
             {summary}
-            <Guide vehicle={vehicle} change={V} />
+            
           </>
         ) : (
           <>
             {list}
-            <Guide vehicle={vehicle} change={V} />
+            
           </>
         )}
       </section>

@@ -31,6 +31,7 @@ class BookingTest(TestCase):
         self.call("add", user, 400, **fields)
         shop = self.call("add", admin, **fields)["shops"][0]["id"]
         owner = self.call("login", login="owner1", password=pw)["token"]
+        self.call("prices",owner,shop=shop,prices=[dict(vehicle=2,service=0,model="",amount=450)])
         args = dict(shop=shop, vehicle=2, service=0, model="Swift", plate="TEST123")
         j = self.call("join", user, **args)["jobs"][0]
         self.call("join", user, 409, **args)
