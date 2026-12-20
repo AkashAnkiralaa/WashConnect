@@ -1,21 +1,16 @@
 services:
   - type: web
-    name: washconnect-api
-    runtime: node
+    name: washconnect-django
+    runtime: python
+    region: singapore
     plan: free
-    buildCommand: npm ci --omit=dev
-    startCommand: node server.cjs
+    buildCommand: pip install -r requirements.txt
+    startCommand: bash start.sh
     healthCheckPath: /health
     envVars:
-      - key: NODE_VERSION
-        value: "24"
       - key: DATABASE_URL
         sync: false
-      - key: ADMIN_PASSWORD
+      - key: ADMIN_HASH
         sync: false
-      - key: OWNER1_PASSWORD
-        sync: false
-      - key: OWNER2_PASSWORD
-        sync: false
-      - key: OWNER3_PASSWORD
-        sync: false
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
