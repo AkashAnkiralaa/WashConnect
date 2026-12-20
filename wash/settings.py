@@ -20,7 +20,11 @@ MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
 ]
-CORS_ALLOWED_ORIGINS = ["https://washconnect-akash.vercel.app", "http://localhost:5173"]
+CORS_ALLOWED_ORIGINS = [
+    "capacitor://localhost",
+    "https://washconnect-akash.vercel.app",
+    "http://localhost:5173",
+]
 ROOT_URLCONF = "wash.views"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 USE_TZ = True
@@ -44,6 +48,7 @@ connection_created.connect(schema)
 
 if DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":
     from pathlib import Path
+
     DATABASES["default"].setdefault("OPTIONS", {}).update(
         sslmode="verify-full",
         sslrootcert=str(Path(__file__).resolve().parent.parent / "supabase-ca.crt"),

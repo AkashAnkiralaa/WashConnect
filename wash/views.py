@@ -63,13 +63,16 @@ def snapshot(u):
             id=s.id,
             name=s.name,
             owner=s.contact,
+            ownerLogin=s.owner.username if role == "admin" else None,
             address=s.address,
             open=s.opened,
             rating=round(s.score, 1) if s.score else None,
             count=0,
             wait=0,
         )
-        for s in Shop.objects.annotate(score=Avg("ticket__rating")).order_by("id")
+        for s in Shop.objects.select_related("owner")
+        .annotate(score=Avg("ticket__rating"))
+        .order_by("id")
     }
     jobs = []
     for j in Ticket.objects.filter(stage__lt=3).order_by("id"):
@@ -110,7 +113,22 @@ def snapshot(u):
                     rating=j.rating,
                 )
             )
+    history = []
+    if role != "admin":
+        finished = Ticket.objects.filter(stage=3)
+        finished = (
+            finished.filter(shop=u.shop)
+            if role == "owner"
+            else finished.filter(customer=u)
+        )
+        history = list(
+            finished.order_by("-id").values(
+                "id", "shop_id", "service", "price", "model", "plate", "rating"
+            )[:20]
+        )
     return dict(
+        history=history,
+        hasPassword=u.has_usable_password(),
         role=role,
         username=u.first_name or u.username,
         shops=[shops[u.shop.id]] if role == "owner" else list(shops.values()),

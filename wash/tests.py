@@ -46,6 +46,10 @@ class BookingTest(TestCase):
             ]["rating"],
             5,
         )
+        self.assertEqual(self.call("read", admin)["shops"][0]["ownerLogin"], "owner1")
+        self.assertIsNone(self.call("read", user)["shops"][0]["ownerLogin"])
+        self.assertEqual(self.call("read", owner)["history"][0]["id"], j["id"])
+        self.assertEqual(self.call("read", user)["history"][0]["rating"], 5)
         self.call("password", admin, 401, old=pw, password="another-password")
         self.call("read", admin, 401)
 
